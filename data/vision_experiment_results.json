@@ -1,0 +1,660 @@
+{
+  "framework": "PyTorch 2.2.2+cu118 (CPU On-Premise)",
+  "model_architecture": "DocVisionNet (Dual-Branch CNN: 96x96 Global + 48x96 Signature ROI)",
+  "model_params": 117269,
+  "selected_stage": "Stufe 3: Synthetic Data + Self-Training",
+  "test_set_size": 120,
+  "test_set_description": "120 ungesehene Seiten (30 pro Klasse) mit starkem Scan-Rauschen, Rotation (+/-8°) & Kontrastverlust",
+  "classes": [
+    {
+      "id": "antragsformular",
+      "label": "Antragsformular"
+    },
+    {
+      "id": "lageplan",
+      "label": "Lageplan / Flurkarte"
+    },
+    {
+      "id": "datenblatt",
+      "label": "Technisches Datenblatt"
+    },
+    {
+      "id": "ungueltig",
+      "label": "Ungueltig (Foto / Leer)"
+    }
+  ],
+  "stages": [
+    {
+      "id": "baseline",
+      "name": "Stufe 1: Few-Shot Baseline (24 saubere Seiten)",
+      "train_samples": 24,
+      "pseudo_labels_used": 0,
+      "train_seconds": 4.5,
+      "losses": [
+        2.2021,
+        1.7323,
+        1.5328,
+        1.049,
+        0.8927,
+        0.7163,
+        0.3502,
+        0.3798,
+        0.2553,
+        0.1481,
+        0.091,
+        0.0828,
+        0.0913,
+        0.018,
+        0.0068,
+        0.0111,
+        0.0075,
+        0.004,
+        0.0126,
+        0.0019,
+        0.0062,
+        0.0015,
+        0.0019,
+        0.0016,
+        0.002,
+        0.003,
+        0.0019,
+        0.0013,
+        0.0027,
+        0.0032,
+        0.0008,
+        0.0012,
+        0.0011,
+        0.0011,
+        0.0012,
+        0.0004,
+        0.0013,
+        0.0013,
+        0.0008,
+        0.0009,
+        0.0011,
+        0.0013,
+        0.0009,
+        0.0005,
+        0.0006,
+        0.0006,
+        0.0004,
+        0.0009,
+        0.0018,
+        0.0017,
+        0.0007,
+        0.0003,
+        0.0007,
+        0.0008,
+        0.0016
+      ],
+      "doc_accuracy": 90.8,
+      "macro_f1": 91.1,
+      "signature_accuracy": 93.3,
+      "ms_per_page": 1.15,
+      "confusion_matrix": [
+        [
+          23,
+          0,
+          0,
+          7
+        ],
+        [
+          0,
+          27,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          29,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          30
+        ]
+      ],
+      "per_class": {
+        "antragsformular": {
+          "label": "Antragsformular",
+          "precision": 100.0,
+          "recall": 76.7,
+          "f1": 86.8
+        },
+        "lageplan": {
+          "label": "Lageplan / Flurkarte",
+          "precision": 100.0,
+          "recall": 90.0,
+          "f1": 94.7
+        },
+        "datenblatt": {
+          "label": "Technisches Datenblatt",
+          "precision": 100.0,
+          "recall": 96.7,
+          "f1": 98.3
+        },
+        "ungueltig": {
+          "label": "Ungueltig (Foto / Leer)",
+          "precision": 73.2,
+          "recall": 100.0,
+          "f1": 84.5
+        }
+      },
+      "preview_predictions": [
+        {
+          "index": 0,
+          "filename": "test_antragsformular_1.png",
+          "true_class": "antragsformular",
+          "true_label": "Antragsformular",
+          "true_signed": true,
+          "pred_class": "antragsformular",
+          "pred_label": "Antragsformular",
+          "confidence": 97.5,
+          "correct": true,
+          "pred_signed": true,
+          "sig_prob": 99.7
+        },
+        {
+          "index": 1,
+          "filename": "test_antragsformular_2.png",
+          "true_class": "antragsformular",
+          "true_label": "Antragsformular",
+          "true_signed": false,
+          "pred_class": "antragsformular",
+          "pred_label": "Antragsformular",
+          "confidence": 98.3,
+          "correct": true,
+          "pred_signed": false,
+          "sig_prob": 0.1
+        },
+        {
+          "index": 30,
+          "filename": "test_lageplan_1.png",
+          "true_class": "lageplan",
+          "true_label": "Lageplan / Flurkarte",
+          "true_signed": null,
+          "pred_class": "lageplan",
+          "pred_label": "Lageplan / Flurkarte",
+          "confidence": 99.9,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 31,
+          "filename": "test_lageplan_2.png",
+          "true_class": "lageplan",
+          "true_label": "Lageplan / Flurkarte",
+          "true_signed": null,
+          "pred_class": "lageplan",
+          "pred_label": "Lageplan / Flurkarte",
+          "confidence": 69.8,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 60,
+          "filename": "test_datenblatt_1.png",
+          "true_class": "datenblatt",
+          "true_label": "Technisches Datenblatt",
+          "true_signed": null,
+          "pred_class": "datenblatt",
+          "pred_label": "Technisches Datenblatt",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 61,
+          "filename": "test_datenblatt_2.png",
+          "true_class": "datenblatt",
+          "true_label": "Technisches Datenblatt",
+          "true_signed": null,
+          "pred_class": "datenblatt",
+          "pred_label": "Technisches Datenblatt",
+          "confidence": 99.7,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 90,
+          "filename": "test_ungueltig_1.png",
+          "true_class": "ungueltig",
+          "true_label": "Ungueltig (Foto / Leer)",
+          "true_signed": null,
+          "pred_class": "ungueltig",
+          "pred_label": "Ungueltig (Foto / Leer)",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 91,
+          "filename": "test_ungueltig_2.png",
+          "true_class": "ungueltig",
+          "true_label": "Ungueltig (Foto / Leer)",
+          "true_signed": null,
+          "pred_class": "ungueltig",
+          "pred_label": "Ungueltig (Foto / Leer)",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        }
+      ]
+    },
+    {
+      "id": "synthetic",
+      "name": "Stufe 2: + Synthetic Data Augmentation (264 Seiten)",
+      "train_samples": 264,
+      "pseudo_labels_used": 0,
+      "train_seconds": 10.92,
+      "losses": [
+        1.4418,
+        0.3307,
+        0.0401,
+        0.0145,
+        0.0056,
+        0.0021,
+        0.0016,
+        0.0134,
+        0.0484,
+        0.0419,
+        0.0235,
+        0.0121,
+        0.0036,
+        0.002
+      ],
+      "doc_accuracy": 100.0,
+      "macro_f1": 100.0,
+      "signature_accuracy": 86.7,
+      "ms_per_page": 1.14,
+      "confusion_matrix": [
+        [
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          30,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          30,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          30
+        ]
+      ],
+      "per_class": {
+        "antragsformular": {
+          "label": "Antragsformular",
+          "precision": 100.0,
+          "recall": 100.0,
+          "f1": 100.0
+        },
+        "lageplan": {
+          "label": "Lageplan / Flurkarte",
+          "precision": 100.0,
+          "recall": 100.0,
+          "f1": 100.0
+        },
+        "datenblatt": {
+          "label": "Technisches Datenblatt",
+          "precision": 100.0,
+          "recall": 100.0,
+          "f1": 100.0
+        },
+        "ungueltig": {
+          "label": "Ungueltig (Foto / Leer)",
+          "precision": 100.0,
+          "recall": 100.0,
+          "f1": 100.0
+        }
+      },
+      "preview_predictions": [
+        {
+          "index": 0,
+          "filename": "test_antragsformular_1.png",
+          "true_class": "antragsformular",
+          "true_label": "Antragsformular",
+          "true_signed": true,
+          "pred_class": "antragsformular",
+          "pred_label": "Antragsformular",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": true,
+          "sig_prob": 100.0
+        },
+        {
+          "index": 1,
+          "filename": "test_antragsformular_2.png",
+          "true_class": "antragsformular",
+          "true_label": "Antragsformular",
+          "true_signed": false,
+          "pred_class": "antragsformular",
+          "pred_label": "Antragsformular",
+          "confidence": 99.8,
+          "correct": true,
+          "pred_signed": false,
+          "sig_prob": 0.1
+        },
+        {
+          "index": 30,
+          "filename": "test_lageplan_1.png",
+          "true_class": "lageplan",
+          "true_label": "Lageplan / Flurkarte",
+          "true_signed": null,
+          "pred_class": "lageplan",
+          "pred_label": "Lageplan / Flurkarte",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 31,
+          "filename": "test_lageplan_2.png",
+          "true_class": "lageplan",
+          "true_label": "Lageplan / Flurkarte",
+          "true_signed": null,
+          "pred_class": "lageplan",
+          "pred_label": "Lageplan / Flurkarte",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 60,
+          "filename": "test_datenblatt_1.png",
+          "true_class": "datenblatt",
+          "true_label": "Technisches Datenblatt",
+          "true_signed": null,
+          "pred_class": "datenblatt",
+          "pred_label": "Technisches Datenblatt",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 61,
+          "filename": "test_datenblatt_2.png",
+          "true_class": "datenblatt",
+          "true_label": "Technisches Datenblatt",
+          "true_signed": null,
+          "pred_class": "datenblatt",
+          "pred_label": "Technisches Datenblatt",
+          "confidence": 99.9,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 90,
+          "filename": "test_ungueltig_1.png",
+          "true_class": "ungueltig",
+          "true_label": "Ungueltig (Foto / Leer)",
+          "true_signed": null,
+          "pred_class": "ungueltig",
+          "pred_label": "Ungueltig (Foto / Leer)",
+          "confidence": 99.7,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 91,
+          "filename": "test_ungueltig_2.png",
+          "true_class": "ungueltig",
+          "true_label": "Ungueltig (Foto / Leer)",
+          "true_signed": null,
+          "pred_class": "ungueltig",
+          "pred_label": "Ungueltig (Foto / Leer)",
+          "confidence": 99.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        }
+      ]
+    },
+    {
+      "id": "self_training",
+      "name": "Stufe 3: + Self-Training mit Pseudo-Labels (Bachelorarbeit-Transfer)",
+      "train_samples": 504,
+      "pseudo_labels_used": 240,
+      "pseudo_threshold": 0.85,
+      "train_seconds": 17.5,
+      "losses": [
+        0.1404,
+        0.0286,
+        0.0672,
+        0.0113,
+        0.0277,
+        0.0151,
+        0.0022,
+        0.0343,
+        0.0077,
+        0.0036,
+        0.0145,
+        0.004
+      ],
+      "doc_accuracy": 100.0,
+      "macro_f1": 100.0,
+      "signature_accuracy": 100.0,
+      "ms_per_page": 1.12,
+      "confusion_matrix": [
+        [
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          30,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          30,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          30
+        ]
+      ],
+      "per_class": {
+        "antragsformular": {
+          "label": "Antragsformular",
+          "precision": 100.0,
+          "recall": 100.0,
+          "f1": 100.0
+        },
+        "lageplan": {
+          "label": "Lageplan / Flurkarte",
+          "precision": 100.0,
+          "recall": 100.0,
+          "f1": 100.0
+        },
+        "datenblatt": {
+          "label": "Technisches Datenblatt",
+          "precision": 100.0,
+          "recall": 100.0,
+          "f1": 100.0
+        },
+        "ungueltig": {
+          "label": "Ungueltig (Foto / Leer)",
+          "precision": 100.0,
+          "recall": 100.0,
+          "f1": 100.0
+        }
+      },
+      "preview_predictions": [
+        {
+          "index": 0,
+          "filename": "test_antragsformular_1.png",
+          "true_class": "antragsformular",
+          "true_label": "Antragsformular",
+          "true_signed": true,
+          "pred_class": "antragsformular",
+          "pred_label": "Antragsformular",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": true,
+          "sig_prob": 99.9
+        },
+        {
+          "index": 1,
+          "filename": "test_antragsformular_2.png",
+          "true_class": "antragsformular",
+          "true_label": "Antragsformular",
+          "true_signed": false,
+          "pred_class": "antragsformular",
+          "pred_label": "Antragsformular",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": false,
+          "sig_prob": 0.0
+        },
+        {
+          "index": 30,
+          "filename": "test_lageplan_1.png",
+          "true_class": "lageplan",
+          "true_label": "Lageplan / Flurkarte",
+          "true_signed": null,
+          "pred_class": "lageplan",
+          "pred_label": "Lageplan / Flurkarte",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 31,
+          "filename": "test_lageplan_2.png",
+          "true_class": "lageplan",
+          "true_label": "Lageplan / Flurkarte",
+          "true_signed": null,
+          "pred_class": "lageplan",
+          "pred_label": "Lageplan / Flurkarte",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 60,
+          "filename": "test_datenblatt_1.png",
+          "true_class": "datenblatt",
+          "true_label": "Technisches Datenblatt",
+          "true_signed": null,
+          "pred_class": "datenblatt",
+          "pred_label": "Technisches Datenblatt",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 61,
+          "filename": "test_datenblatt_2.png",
+          "true_class": "datenblatt",
+          "true_label": "Technisches Datenblatt",
+          "true_signed": null,
+          "pred_class": "datenblatt",
+          "pred_label": "Technisches Datenblatt",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 90,
+          "filename": "test_ungueltig_1.png",
+          "true_class": "ungueltig",
+          "true_label": "Ungueltig (Foto / Leer)",
+          "true_signed": null,
+          "pred_class": "ungueltig",
+          "pred_label": "Ungueltig (Foto / Leer)",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        },
+        {
+          "index": 91,
+          "filename": "test_ungueltig_2.png",
+          "true_class": "ungueltig",
+          "true_label": "Ungueltig (Foto / Leer)",
+          "true_signed": null,
+          "pred_class": "ungueltig",
+          "pred_label": "Ungueltig (Foto / Leer)",
+          "confidence": 100.0,
+          "correct": true,
+          "pred_signed": null,
+          "sig_prob": null
+        }
+      ]
+    }
+  ],
+  "sample_pdfs": [
+    {
+      "id": "ANT-01",
+      "filename": "ANT-01_Wallbox_11kW_OK.pdf",
+      "title": "Fall 1: Wallbox 11 kW (Vollstaendig & OK)",
+      "badge": "ok",
+      "page_count": 3
+    },
+    {
+      "id": "ANT-02",
+      "filename": "ANT-02_Wallbox_Widerspruch_11vs22kW.pdf",
+      "title": "Fall 2: Leistungs-Widerspruch (11 kW vs. 22 kW!)",
+      "badge": "err",
+      "page_count": 3
+    },
+    {
+      "id": "ANT-03",
+      "filename": "ANT-03_Foto_statt_Lageplan_Ohne_Unterschrift.pdf",
+      "title": "Fall 3: Foto statt Lageplan + ohne Unterschrift",
+      "badge": "err",
+      "page_count": 3
+    },
+    {
+      "id": "ANT-04",
+      "filename": "ANT-04_MaLo_Fehler_und_Ueberlast_3x35A.pdf",
+      "title": "Fall 4: Falsche MaLo-Pruefziffer + 3x35A Ueberlast",
+      "badge": "err",
+      "page_count": 3
+    },
+    {
+      "id": "ANT-05",
+      "filename": "ANT-05_Wallbox_22kW_Genehmigungspflicht.pdf",
+      "title": "Fall 5: Wallbox 22 kW (Genehmigung + NVP noetig)",
+      "badge": "warn",
+      "page_count": 3
+    }
+  ]
+}

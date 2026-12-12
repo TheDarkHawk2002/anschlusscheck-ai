@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnschlussCheck-AI - Echte KI-Pruefung von Netzanschlussantraegen (PyTorch + PDF + VDE/EnWG)</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #151f32;
+    --panel-alt: #0f172a;
+    --border: #293548;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --violet: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 18px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 1.42rem; color: #f8fafc; }
+  .tagline { font-size: 0.83rem; color: var(--muted); }
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tab {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.84rem;
+  }
+  .tab.active { background: var(--accent); color: #0b1120; border-color: var(--accent); }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .context-strip {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 13px;
+  }
+  @media (max-width: 900px) { .context-strip { grid-template-columns: 1fr; } }
+  .ctx-box {
+    background: rgba(15,23,42,0.88); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 7px; padding: 8px 11px; font-size: 0.78rem; color: #cbd5e1;
+  }
+  .ctx-box strong { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); margin-bottom: 2px; }
+  .ctx-box.ctx-change { border-left-color: var(--violet); }
+  .ctx-box.ctx-change strong { color: #c084fc; }
+  .ctx-box.ctx-takeaway { border-left-color: var(--ok); }
+  .ctx-box.ctx-takeaway strong { color: var(--ok); }
+
+  .grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 15px;
+  }
+  .card h2 { font-size: 0.95rem; margin-bottom: 8px; color: #f8fafc; }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .note { font-size: 0.81rem; color: var(--muted); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
+  .chip {
+    font-size: 0.76rem; padding: 5px 10px; border-radius: 999px;
+    background: var(--panel-alt); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+  }
+  .chip:hover, .chip.active-chip { border-color: var(--accent); color: var(--accent); }
+  .chip.tag-ok { border-color: rgba(34,197,94,0.5); }
+  .chip.tag-err { border-color: rgba(239,68,68,0.55); }
+  .chip.tag-warn { border-color: rgba(245,158,11,0.55); }
+
+  button, a.btn-link, select, input[type="text"], input[type="number"] {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 11px; font-size: 0.83rem; font-family: inherit;
+  }
+  button, a.btn-link { cursor: pointer; text-decoration: none; }
+  button.primary { background: var(--accent); color: #0b1120; border-color: var(--accent); font-weight: 700; }
+
+  .dropzone {
+    border: 1.5px dashed #475569; border-radius: 8px; padding: 10px 12px;
+    background: rgba(15,23,42,0.65); display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 12px; font-size: 0.82rem; color: var(--muted);
+  }
+  .dropzone.dragover { border-color: var(--accent); background: rgba(56,189,248,0.08); color: #f8fafc; }
+
+  .pages-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 720px) { .pages-grid { grid-template-columns: 1fr; } }
+  .page-card {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .page-card.p-err { border-color: rgba(239,68,68,0.7); }
+  .page-card.p-ok { border-color: rgba(34,197,94,0.4); }
+  .page-card img {
+    width: 100%; height: 195px; object-fit: contain; background: #fff; border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+  .page-title { font-size: 0.78rem; font-weight: 700; color: #f8fafc; display: flex; justify-content: space-between; }
+  .prob-row { font-size: 0.71rem; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .prob-track { flex: 1; height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; }
+  .prob-fill { height: 100%; border-radius: 99px; }
+
+  .status-pill {
+    display: inline-block; padding: 4px 11px; border-radius: 999px;
+    font-weight: 700; font-size: 0.79rem; margin-bottom: 8px;
+  }
+  .status-FREIGEGEBEN { background: rgba(34,197,94,0.18); color: var(--ok); border: 1px solid var(--ok); }
+  .status-NETZPRUEFUNG_NOETIG { background: rgba(245,158,11,0.18); color: var(--warn); border: 1px solid var(--warn); }
+  .status-NACHFORDERUNG { background: rgba(239,68,68,0.18); color: var(--err); border: 1px solid var(--err); }
+
+  .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 9px 0; }
+  @media (max-width: 640px) { .kv { grid-template-columns: repeat(2, 1fr); } }
+  .kv-box { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; }
+  .kv-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; }
+  .kv-val { font-size: 0.88rem; font-weight: 700; color: #f8fafc; }
+
+  .load-bar-wrap {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 10px;
+  }
+  .load-track { width: 100%; height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+  .load-fill { height: 100%; border-radius: 99px; }
+
+  .check-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .check-row {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 7px;
+    padding: 7px 10px; font-size: 0.81rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  }
+  .badge-sm { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+  .b-OK { background: rgba(34,197,94,0.18); color: var(--ok); }
+  .b-INFO { background: rgba(56,189,248,0.18); color: var(--accent); }
+  .b-WARNUNG { background: rgba(245,158,11,0.18); color: var(--warn); }
+  .b-FEHLER { background: rgba(239,68,68,0.18); color: #fca5a5; }
+
+  .draft-box {
+    margin-top: 8px; padding: 9px 11px; border-radius: 8px;
+    background: var(--panel-alt); border: 1px solid var(--border);
+    font-size: 0.8rem; white-space: pre-wrap; color: #cbd5e1;
+  }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 820px) { .kpi-row { grid-template-columns: 1fr; } }
+  .kpi-card { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
+  .kpi-label { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; }
+  .kpi-big { font-size: 1.3rem; font-weight: 800; color: #f8fafc; margin: 3px 0; }
+  .kpi-delta { font-size: 0.78rem; color: var(--ok); font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+  th { color: var(--muted); font-size: 0.76rem; }
+  .bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .bar-bg { width: 56px; height: 7px; background: #0f172a; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 99px; }
+
+  .preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+  @media (max-width: 860px) { .preview-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pv-card {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 7px; font-size: 0.75rem;
+  }
+  .pv-card img { width: 100%; height: 145px; object-fit: contain; background: #fff; border-radius: 4px; margin-bottom: 5px; }
+
+  .form-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  pre {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; overflow-x: auto; font-size: 0.78rem; color: #cbd5e1; margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>AnschlussCheck-AI <span style="font-size:0.76rem; color:#38bdf8; font-weight:600;">Lovion CONSUMER KI-Pruefung</span></h1>
+      <div class="tagline">Echtes PyTorch Dual-Branch CNN (On-Premise CPU) · Echte PDF-Analyse (pypdf) · VDE-AR-N 4100 · §14a EnWG · BDEW MaLo-ID</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('pdf', this)">1. Live PDF-Antragspruefer</button>
+      <button class="tab" onclick="showTab('ml', this)">2. Echtes PyTorch-ML-Labor</button>
+      <button class="tab" onclick="showTab('tools', this)">3. MaLo-ID, Lastrechner &amp; BIS</button>
+    </div>
+  </header>
+
+  <!-- TAB 1: LIVE REAL PDF INSPECTOR -->
+  <section id="view-pdf" class="view active">
+    <div class="context-strip">
+      <div class="ctx-box"><strong>1. Aufgabe &amp; Normalablauf (Lovion CONSUMER)</strong>Kunden/Installateure schicken PDF-Antraege (Wallbox, Waermepumpe, PV). Sachbearbeiter pruefen jede Seite, Unterschrift, MaLo-ID und Leistungsdaten von Hand.</div>
+      <div class="ctx-box ctx-change"><strong>2. Was unsere echte KI-Loesung macht</strong>Trainiertes PyTorch-CNN erkennt Dokumenttyp &amp; Unterschrift auf echten PDF-Seiten. Regelwerk prueft Widersprueche (11 vs. 22 kW), BDEW-Pruefziffer, §14a EnWG &amp; Sicherung.</div>
+      <div class="ctx-box ctx-takeaway"><strong>3. Was uns das zeigt</strong>Vollstaendig lokale On-Premise-CPU-Pruefung (&lt; 25 ms/Antrag, 0 Cloud-Calls): fehlende Lageplaene, fehlende Unterschriften &amp; Leistungsfehler werden sofort erkannt.</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2 style="margin:0;">Echte PDF-Antragspakete pruefen (Live PyTorch Inferenz)</h2>
+          <a id="openPdfBtn" class="btn-link" href="#" target="_blank" style="display:none;">Original-PDF oeffnen</a>
+        </div>
+        <div class="chips" id="sampleChips"></div>
+
+        <div class="dropzone" id="dropzone">
+          <span><strong>Eigenes PDF oder PNG testen:</strong> Datei hier ablegen oder auswaehlen</span>
+          <input type="file" id="fileInput" accept=".pdf,image/png,image/jpeg" style="display:none;">
+          <button onclick="document.getElementById('fileInput').click()">Datei hochladen</button>
+        </div>
+
+        <div class="card-head" style="margin-bottom:6px;">
+          <h2 style="margin:0;">Erkannte PDF-Seiten (PyTorch DocVisionNet)</h2>
+          <span class="note" id="visionTiming"></span>
+        </div>
+        <div class="pages-grid" id="pagesGrid"></div>
+
+        <h2 style="margin-top:12px;">Automatischer Bescheid / Nachforderung</h2>
+        <div class="draft-box" id="draftBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 style="margin:0;">VDE / §14a EnWG / BDEW Fachpruefung</h2>
+          <button onclick="downloadBisJson()" id="dlBisBtn" style="display:none;">BIS-Ticket JSON</button>
+        </div>
+        <span id="decisionPill" class="status-pill"></span>
+        <div class="note" id="routingNote"></div>
+
+        <div class="kv" id="extractedKv"></div>
+
+        <div class="load-bar-wrap" id="loadBox"></div>
+
+        <h2 style="margin-top:8px;">Pruefprotokoll (KI + Deterministische Fachregeln)</h2>
+        <div class="check-rows" id="checksWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: REAL PYTORCH EXPERIMENT -->
+  <section id="view-ml" class="view">
+    <div class="context-strip">
+      <div class="ctx-box"><strong>1. Warum dieses ML-Experiment?</strong>Im KRITIS-Umfeld gibt es anfangs oft kaum gelabelte echte Kunden-Scans (Datenschutz), aber echte Scans sind verrauscht und schief.</div>
+      <div class="ctx-box ctx-change"><strong>2. Was wir in PyTorch trainiert &amp; getestet haben</strong>Dual-Branch CNN (Global 96x96 + Signatur-ROI 48x96) in 3 Stufen: Few-Shot Baseline (24 Seiten) -> + Synthetic Data -> + Self-Training mit Pseudo-Labels.</div>
+      <div class="ctx-box ctx-takeaway"><strong>3. Was die echten Messwerte zeigen</strong>Direkter Transfer meiner Bachelorarbeit: Synthetic Data + Self-Training loesen den Domain-Shift und heben Dokument- &amp; Signatur-Erkennung drastisch an.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 style="margin:0;">Reproduzierbares PyTorch-Experiment auf 120 ungesehenen Heavy-Scans</h2>
+          <div class="note" id="expMeta">Lade Experimentdaten...</div>
+        </div>
+      </div>
+      <div class="kpi-row" id="mlKpis"></div>
+      <div id="stagesTableWrap"></div>
+
+      <div class="grid" style="margin-top:16px;">
+        <div>
+          <h2>Confusion Matrix (Ausgewaehltes Produktiv-Modell)</h2>
+          <div id="cmWrap"></div>
+        </div>
+        <div>
+          <h2>Klassen-Metriken (Precision / Recall / F1)</h2>
+          <div id="perClassWrap"></div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:16px;">Echte Test-Set-Scans &amp; Vorhersagen des PyTorch-Modells</h2>
+      <div class="preview-grid" id="previewGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: LIVE TOOLS & ITS APPLICABILITY -->
+  <section id="view-tools" class="view">
+    <div class="grid">
+      <div class="card">
+        <h2>1. Live BDEW MaLo-ID Pruefziffer-Tester (11-stellig)</h2>
+        <div class="note" style="margin-bottom:8px;">Offizielles BDEW Lok-und-Waggon-Verfahren (Stellen 1-10 -> Pruefziffer 11). Aendere eine Ziffer, um Zahlendreher-Erkennung zu testen:</div>
+        <div class="form-row">
+          <input type="text" id="maloInput" value="41373559241" style="width:180px;">
+          <button class="primary" onclick="checkMalo()">Pruefen</button>
+          <button onclick="document.getElementById('maloInput').value='41373559249'; checkMalo();">Zahlendreher testen</button>
+        </div>
+        <pre id="maloOut">Klicke auf Pruefen...</pre>
+
+        <h2 style="margin-top:16px;">2. Live Hausanschluss-Leistungsrechner (3-phasig 400 V)</h2>
+        <div class="form-row">
+          <select id="fuseSelect">
+            <option value="3x35A">Sicherung 3x35A (24,2 kVA)</option>
+            <option value="3x50A">Sicherung 3x50A (34,6 kVA)</option>
+            <option value="3x63A" selected>Sicherung 3x63A (43,6 kVA)</option>
+          </select>
+          <input type="number" id="existInput" value="14" step="0.5" style="width:95px;" title="Bestandslast kW">
+          <span class="note">kW Bestand +</span>
+          <input type="number" id="newInput" value="11" step="0.5" style="width:95px;" title="Neuanlage kW">
+          <span class="note">kW Neu</span>
+          <button class="primary" onclick="checkLoad()">Berechnen</button>
+        </div>
+        <pre id="loadOut">Klicke auf Berechnen...</pre>
+      </div>
+
+      <div class="card">
+        <h2>3. Anwendbarkeit im ITS- / Lovion-Umfeld (Architektur-Check)</h2>
+        <div class="check-rows">
+          <div class="check-row">
+            <div><strong>On-Premise &amp; KRITIS-Datenschutz</strong><div class="note">Komplettes PyTorch-Modell hat ~115k Parameter (&lt; 500 KB) und laeuft ohne GPU und ohne Cloud-API lokal auf CPU (&lt; 10 ms/Seite).</div></div>
+            <span class="badge-sm b-OK">100% LOKAL</span>
+          </div>
+          <div class="check-row">
+            <div><strong>Keine stille Fehl-Freigabe</strong><div class="note">KI uebernimmt nur Bildklassifikation &amp; Vorpruefung. Alle Grenzwerte (§14a EnWG 4,2 kW, NAV §19 11 kW, BDEW-Pruefziffer) sind deterministisch.</div></div>
+            <span class="badge-sm b-OK">AUDITIERT</span>
+          </div>
+          <div class="check-row">
+            <div><strong>Nahtlose Lovion-CONSUMER-Integration</strong><div class="note">Jede Pruefung liefert ein strukturiertes JSON-Ticket (Routing: Freigabe / Nachforderung / Netzplanung NVP) fuer Lovion WORKFLOW.</div></div>
+            <span class="badge-sm b-INFO">BIS-READY</span>
+          </div>
+          <div class="check-row">
+            <div><strong>Aktuelles BIS-Ticket (letzter gepruefter Antrag)</strong></div>
+          </div>
+        </div>
+        <pre id="bisJsonPreview">Noch kein Antrag geprueft.</pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+let lastInspection = null;
+let expCache = null;
+
+function showTab(name, btn) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+  btn.classList.add("active");
+  if (name === "ml" && !expCache) loadExperiment();
+  if (name === "tools") { checkMalo(); checkLoad(); }
+}
+
+function renderInspection(res, sampleFilename = null) {
+  lastInspection = res;
+  const ev = res.evaluation;
+  const ex = res.extracted;
+
+  const openBtn = document.getElementById("openPdfBtn");
+  if (sampleFilename) {
+    openBtn.href = "/api/sample-pdf/" + encodeURIComponent(sampleFilename);
+    openBtn.style.display = "inline-block";
+  } else {
+    openBtn.style.display = "none";
+  }
+  document.getElementById("dlBisBtn").style.display = "inline-block";
+
+  document.getElementById("visionTiming").textContent =
+    `${res.page_count} Seite(n) · PyTorch CPU-Inferenz: ${res.total_vision_ms} ms gesamt`;
+
+  // Render pages + real PyTorch probabilities
+  const pGrid = document.getElementById("pagesGrid");
+  const clsLabels = { antragsformular: "Antrag", lageplan: "Lageplan", datenblatt: "Datenblatt", ungueltig: "Ungueltig" };
+  pGrid.innerHTML = res.pages.map(p => {
+    const v = p.vision;
+    const isBad = v.doc_type === "ungueltig" || (v.doc_type === "antragsformular" && !v.signature_detected);
+    const probsHtml = Object.entries(v.probabilities).map(([k, val]) => {
+      const pct = Math.round(val * 100);
+      const col = k === "ungueltig" ? "#ef4444" : (k === v.doc_type ? "#38bdf8" : "#475569");
+      return `<div class="prob-row"><span style="width:58px;">${clsLabels[k]}</span><div class="prob-track"><div class="prob-fill" style="width:${pct}%; background:${col};"></div></div><span style="width:30px; text-align:right;">${pct}%</span></div>`;
+    }).join("");
+
+    let sigLine = "";
+    if (v.doc_type === "antragsformular") {
+      const sp = Math.round(v.signature_prob * 100);
+      sigLine = `<div style="font-size:0.74rem; margin-top:2px; font-weight:700; color:${v.signature_detected ? '#22c55e' : '#ef4444'};">Unterschrift-ROI: ${v.signature_detected ? '✓ Vorhanden' : '✗ Fehlt'} (${sp}%)</div>`;
+    }
+
+    return `
+      <div class="page-card ${isBad ? 'p-err' : 'p-ok'}">
+        <div class="page-title"><span>Seite ${p.page_number}: ${v.doc_type_label}</span><span style="color:#94a3b8;">${v.inference_ms} ms</span></div>
+        <img src="${p.thumbnail}" alt="Seite ${p.page_number}">
+        ${probsHtml}
+        ${sigLine}
+      </div>
+    `;
+  }).join("");
+
+  // Decision pill & routing
+  const pill = document.getElementById("decisionPill");
+  const statusMap = {
+    FREIGEGEBEN: "FREIGEGEBEN (Vollstaendig & Regelkonform)",
+    NETZPRUEFUNG_NOETIG: "NETZPRUEFUNG NOETIG (Weiterleitung an Netzplanung / NVP)",
+    NACHFORDERUNG: "NACHFORDERUNG (Unterlagen oder Angaben fehlerhaft)"
+  };
+  pill.textContent = statusMap[ev.overall_status] || ev.overall_status;
+  pill.className = "status-pill status-" + ev.overall_status;
+  document.getElementById("routingNote").textContent = "Routing: " + ev.routing;
+
+  // Extracted KV
+  document.getElementById("extractedKv").innerHTML = `
+    <div class="kv-box"><div class="kv-label">Antragsteller</div><div class="kv-val">${ex.applicant || "-"}</div></div>
+    <div class="kv-box"><div class="kv-label">Anlagenart</div><div class="kv-val">${ex.device_type || "-"}</div></div>
+    <div class="kv-box"><div class="kv-label">MaLo-ID (BDEW)</div><div class="kv-val" style="color:${ev.malo_validation.valid ? '#22c55e' : '#ef4444'}">${ex.malo_id || "-"}</div></div>
+    <div class="kv-box"><div class="kv-label">Antrag kW</div><div class="kv-val">${ex.form_power_kw ?? "-"} kW</div></div>
+    <div class="kv-box"><div class="kv-label">Datenblatt kW</div><div class="kv-val">${ex.datasheet_power_kw ?? "-"} kW</div></div>
+    <div class="kv-box"><div class="kv-label">§14a EnWG</div><div class="kv-val" style="color:${ev.enwg_14a_applies ? '#38bdf8' : '#94a3b8'}">${ev.enwg_14a_applies ? "Steuerbar (>4,2 kW)" : "Nein"}</div></div>
+  `;
+
+  // Fuse load bar
+  const lb = ev.load_balance;
+  const barPct = Math.min(100, lb.utilization_pct);
+  const barCol = lb.status === "UEBERLAST" ? "#ef4444" : (lb.status === "GRENZWERTIG" ? "#f59e0b" : "#22c55e");
+  document.getElementById("loadBox").innerHTML = `
+    <div style="display:flex; justify-content:space-between; font-size:0.79rem;">
+      <strong>Hausanschluss-Leistungsbilanz (${lb.fuse_label} = ${lb.capacity_kva} kVA)</strong>
+      <strong style="color:${barCol}">${lb.effective_total_kw} kW / ${lb.capacity_kva} kVA (${lb.utilization_pct}%)</strong>
+    </div>
+    <div class="load-track"><div class="load-fill" style="width:${barPct}%; background:${barCol};"></div></div>
+    <div class="note">${lb.note}</div>
+  `;
+
+  // Checks list
+  document.getElementById("checksWrap").innerHTML = ev.checks.map(c => `
+    <div class="check-row">
+      <div><strong>${c.label}</strong><div class="note">${c.detail}</div></div>
+      <span class="badge-sm b-${c.status}">${c.status}</span>
+    </div>
+  `).join("");
+
+  document.getElementById("draftBox").textContent = ev.draft_message;
+  document.getElementById("bisJsonPreview").textContent = JSON.stringify(ev.bis_ticket, null, 2);
+}
+
+async function inspectSample(filename) {
+  document.querySelectorAll("#sampleChips .chip").forEach(c => {
+    c.classList.toggle("active-chip", c.getAttribute("data-fn") === filename);
+  });
+  const resp = await fetch("/api/inspect-sample", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ filename })
+  });
+  renderInspection(await resp.json(), filename);
+}
+
+function handleFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const resp = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: file.name, content_base64: reader.result })
+    });
+    const data = await resp.json();
+    if (data.error) { alert(data.error); return; }
+    document.querySelectorAll("#sampleChips .chip").forEach(c => c.classList.remove("active-chip"));
+    renderInspection(data, null);
+  };
+  reader.readAsDataURL(file);
+}
+
+function downloadBisJson() {
+  if (!lastInspection) return;
+  const blob = new Blob([JSON.stringify(lastInspection.evaluation.bis_ticket, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `lovion_consumer_ticket_${lastInspection.filename.replace(/\W+/g, "_")}.json`;
+  a.click();
+}
+
+function pctBar(val) {
+  const color = val >= 90 ? "#22c55e" : (val >= 70 ? "#f59e0b" : "#ef4444");
+  return `<div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:${val}%; background:${color};"></div></div><strong>${val}%</strong></div>`;
+}
+
+async function loadExperiment() {
+  const resp = await fetch("/api/experiment");
+  expCache = await resp.json();
+  const s0 = expCache.stages[0];
+  const sLast = expCache.stages[expCache.stages.length - 1];
+
+  document.getElementById("expMeta").textContent =
+    `${expCache.framework} · ${expCache.model_architecture} · ${expCache.model_params.toLocaleString()} Parameter · Test-Set: ${expCache.test_set_description}`;
+
+  const dAcc = (sLast.doc_accuracy - s0.doc_accuracy).toFixed(1);
+  const dF1 = (sLast.macro_f1 - s0.macro_f1).toFixed(1);
+  const dSig = (sLast.signature_accuracy - s0.signature_accuracy).toFixed(1);
+
+  document.getElementById("mlKpis").innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Dokument-Klassifikation (↑ besser)</div>
+      <div class="kpi-big">${s0.doc_accuracy}% → ${sLast.doc_accuracy}%</div>
+      <div class="kpi-delta">+${dAcc} Prozentpunkte (Baseline → Self-Training)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Macro-F1 ueber 4 Klassen (↑ besser)</div>
+      <div class="kpi-big">${s0.macro_f1}% → ${sLast.macro_f1}%</div>
+      <div class="kpi-delta">+${dF1} Prozentpunkte auf 120 Heavy-Scans</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Unterschrift-ROI Erkennung (↑ besser)</div>
+      <div class="kpi-big">${s0.signature_accuracy}% → ${sLast.signature_accuracy}%</div>
+      <div class="kpi-delta">+${dSig} Prozentpunkte · CPU-Latenz: ${sLast.ms_per_page} ms/Seite</div>
+    </div>
+  `;
+
+  let tbl = "<table><thead><tr><th>Trainingsstufe (Echter PyTorch-Lauf)</th><th>Train-Seiten</th><th>Pseudo-Labels</th><th>Doc-Acc (↑)</th><th>Macro-F1 (↑)</th><th>Signatur-Acc (↑)</th><th>Latenz (↓)</th></tr></thead><tbody>";
+  for (const st of expCache.stages) {
+    tbl += `<tr>
+      <td><strong>${st.name}</strong></td>
+      <td>${st.train_samples}</td>
+      <td>${st.pseudo_labels_used}</td>
+      <td>${pctBar(st.doc_accuracy)}</td>
+      <td>${pctBar(st.macro_f1)}</td>
+      <td>${pctBar(st.signature_accuracy)}</td>
+      <td>${st.ms_per_page} ms</td>
+    </tr>`;
+  }
+  tbl += "</tbody></table>";
+  document.getElementById("stagesTableWrap").innerHTML = tbl;
+
+  // Confusion Matrix
+  const clsShort = ["Antrag", "Lageplan", "Datenblatt", "Ungueltig"];
+  let cmHtml = "<table><thead><tr><th>Wahr \\ Vorhersage</th>" + clsShort.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
+  sLast.confusion_matrix.forEach((row, rIdx) => {
+    cmHtml += `<tr><td><strong>${clsShort[rIdx]}</strong></td>` + row.map((v, cIdx) => {
+      const style = rIdx === cIdx ? "color:#22c55e; font-weight:700;" : (v > 0 ? "color:#ef4444; font-weight:700;" : "color:#64748b;");
+      return `<td style="${style}">${v}</td>`;
+    }).join("") + "</tr>";
+  });
+  cmHtml += "</tbody></table>";
+  document.getElementById("cmWrap").innerHTML = cmHtml;
+
+  // Per-class table
+  let pcHtml = "<table><thead><tr><th>Klasse</th><th>Precision (↑)</th><th>Recall (↑)</th><th>F1 (↑)</th></tr></thead><tbody>";
+  Object.values(sLast.per_class).forEach(c => {
+    pcHtml += `<tr><td><strong>${c.label}</strong></td><td>${c.precision}%</td><td>${c.recall}%</td><td>${pctBar(c.f1)}</td></tr>`;
+  });
+  pcHtml += "</tbody></table>";
+  document.getElementById("perClassWrap").innerHTML = pcHtml;
+
+  // Real test-set preview scans
+  document.getElementById("previewGrid").innerHTML = sLast.preview_predictions.map(pv => {
+    const sigStr = pv.true_signed !== null ? `<br>Signatur: wahr=${pv.true_signed ? "Ja" : "Nein"}, KI=${pv.pred_signed ? "Ja" : "Nein"} (${pv.sig_prob}%)` : "";
+    return `
+      <div class="pv-card" style="border-color:${pv.correct ? 'rgba(34,197,94,0.45)' : 'rgba(239,68,68,0.7)'}">
+        <img src="/api/preview/${pv.filename}" alt="${pv.true_label}">
+        <div><strong>Wahr:</strong> ${pv.true_label}</div>
+        <div style="color:${pv.correct ? '#22c55e' : '#ef4444'}"><strong>KI:</strong> ${pv.pred_label} (${pv.confidence}%)${sigStr}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function checkMalo() {
+  const val = document.getElementById("maloInput").value;
+  const resp = await fetch("/api/check-malo", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ malo_id: val })
+  });
+  document.getElementById("maloOut").textContent = JSON.stringify(await resp.json(), null, 2);
+}
+
+async function checkLoad() {
+  const resp = await fetch("/api/check-load", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      fuse: document.getElementById("fuseSelect").value,
+      existing_load_kw: parseFloat(document.getElementById("existInput").value || "0"),
+      new_device_kw: parseFloat(document.getElementById("newInput").value || "0"),
+      device_type: "Wallbox"
+    })
+  });
+  document.getElementById("loadOut").textContent = JSON.stringify(await resp.json(), null, 2);
+}
+
+async function init() {
+  const resp = await fetch("/api/samples");
+  const data = await resp.json();
+  const chips = document.getElementById("sampleChips");
+  data.samples.forEach(s => {
+    const btn = document.createElement("button");
+    btn.className = "chip tag-" + (s.badge || "ok");
+    btn.setAttribute("data-fn", s.filename);
+    btn.textContent = s.title;
+    btn.onclick = () => inspectSample(s.filename);
+    chips.appendChild(btn);
+  });
+
+  // Setup drag & drop
+  const dz = document.getElementById("dropzone");
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault(); dz.classList.remove("dragover");
+    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+  });
+  document.getElementById("fileInput").addEventListener("change", e => {
+    if (e.target.files.length) handleFile(e.target.files[0]);
+  });
+
+  // Start directly on Fall 2 (11 kW vs 22 kW contradiction) or Fall 3 (Photo instead of Lageplan + missing signature)!
+  if (data.samples.length >= 3) {
+    await inspectSample(data.samples[2].filename);
+  } else if (data.samples.length) {
+    await inspectSample(data.samples[0].filename);
+  }
+}
+init();
+</script>
+</body>
+</html>
