@@ -44,7 +44,7 @@ def validate_malo_id(malo_id: str | None) -> dict[str, Any]:
         return {
             "provided": raw,
             "valid": False,
-            "reason": f"Ungueltiges Format '{raw}': MaLo-ID muss exakt 11 Ziffern haben.",
+            "reason": f"Ungültiges Format '{raw}': MaLo-ID muss exakt 11 Ziffern haben.",
         }
 
     digits = [int(ch) for ch in raw[:10]]
@@ -67,9 +67,9 @@ def validate_malo_id(malo_id: str | None) -> dict[str, Any]:
         "expected_check_digit": expected,
         "actual_check_digit": actual,
         "reason": (
-            f"MaLo-ID {raw} ({issuer}) gueltig (Pruefziffer {actual} korrekt)."
+            f"MaLo-ID {raw} ({issuer}) gültig (Prüfziffer {actual} korrekt)."
             if valid
-            else f"Zahlendreher in MaLo-ID {raw}: Pruefziffer ist {actual}, rechnerisch erwartet wird {expected} (Summe {total})."
+            else f"Zahlendreher in MaLo-ID {raw}: Prüfziffer ist {actual}, rechnerisch erwartet wird {expected} (Summe {total})."
         ),
     }
 
@@ -98,8 +98,8 @@ def compute_load_balance(
     if utilization_pct > 100.0:
         status = "UEBERLAST"
         note = (
-            f"Gesamtlast ({effective_total_kw:.1f} kW) ueberschreitet Hausanschlusssicherung 3x{amps}A "
-            f"({capacity_kva:.1f} kVA -> {utilization_pct:.0f} %). Hausanschluss-Verstaerkung / NVP noetig."
+            f"Gesamtlast ({effective_total_kw:.1f} kW) überschreitet Hausanschlusssicherung 3x{amps}A "
+            f"({capacity_kva:.1f} kVA -> {utilization_pct:.0f} %). Hausanschluss-Verstärkung / NVP nötig."
         )
     elif utilization_pct > 85.0:
         status = "GRENZWERTIG"
@@ -147,14 +147,14 @@ def evaluate_application(
     if has_form:
         checks.append({"code": "DOC_FORM", "label": "Antragsformular vorhanden", "status": "OK", "detail": "Per PyTorch-CNN sicher als Antragsformular erkannt."})
     else:
-        msg = "Kein gueltiges Antragsformular im PDF-Paket erkannt."
+        msg = "Kein gültiges Antragsformular im PDF-Paket erkannt."
         blockers.append(msg)
         checks.append({"code": "DOC_FORM", "label": "Antragsformular fehlt", "status": "FEHLER", "detail": msg})
 
     if has_lageplan:
         checks.append({"code": "DOC_LAGEPLAN", "label": "Lageplan / Flurkarte vorhanden", "status": "OK", "detail": "Per PyTorch-CNN als Lageplan/Flurkarte verifiziert."})
     else:
-        extra = f" (Seite {', '.join(map(str, invalid_pages))} als ungueltig/Foto erkannt!)" if invalid_pages else ""
+        extra = f" (Seite {', '.join(map(str, invalid_pages))} als ungültig/Foto erkannt!)" if invalid_pages else ""
         msg = f"Pflichtdokument 'Amtlicher Lageplan / Flurkarte' fehlt{extra}."
         blockers.append(msg)
         checks.append({"code": "DOC_LAGEPLAN", "label": "Lageplan fehlt", "status": "FEHLER", "detail": msg})
@@ -185,17 +185,17 @@ def evaluate_application(
             checks.append({"code": "DOC_SIGNATURE", "label": "Unterschrift fehlt", "status": "FEHLER", "detail": msg})
 
     if low_conf_pages:
-        msg = f"Niedrige Vision-Konfidenz (< 75 %) auf Seite {', '.join(map(str, low_conf_pages))} -> manuelle Sichtpruefung."
+        msg = f"Niedrige Vision-Konfidenz (< 75 %) auf Seite {', '.join(map(str, low_conf_pages))} -> manuelle Sichtprüfung."
         warnings.append(msg)
         checks.append({"code": "VISION_CONF", "label": "Vision-Konfidenz", "status": "WARNUNG", "detail": msg})
 
     # 3. Official BDEW MaLo-ID Checksum
     malo_res = validate_malo_id(extracted.get("malo_id"))
     if malo_res["valid"]:
-        checks.append({"code": "BDEW_MALO", "label": "MaLo-ID Pruefziffer (BDEW)", "status": "OK", "detail": malo_res["reason"]})
+        checks.append({"code": "BDEW_MALO", "label": "MaLo-ID Prüfziffer (BDEW)", "status": "OK", "detail": malo_res["reason"]})
     else:
         blockers.append(malo_res["reason"])
-        checks.append({"code": "BDEW_MALO", "label": "MaLo-ID ungueltig", "status": "FEHLER", "detail": malo_res["reason"]})
+        checks.append({"code": "BDEW_MALO", "label": "MaLo-ID ungültig", "status": "FEHLER", "detail": malo_res["reason"]})
 
     # 4. Cross-Document Consistency: Form Power (kW) vs. Datasheet Power (kW)
     form_kw = extracted.get("form_power_kw")
@@ -210,7 +210,7 @@ def evaluate_application(
                 "code": "POWER_CONSISTENCY",
                 "label": "Konsistenz Antrag vs. Datenblatt",
                 "status": "OK",
-                "detail": f"Leistungsangaben stimmen ueberein ({form_kw:.1f} kW in Antrag & Datenblatt).",
+                "detail": f"Leistungsangaben stimmen überein ({form_kw:.1f} kW in Antrag & Datenblatt).",
             })
     elif form_kw is not None:
         checks.append({
@@ -225,7 +225,7 @@ def evaluate_application(
     device_type = extracted.get("device_type") or "Unbekannt"
 
     # 5. §14a EnWG Controllable Device Check (> 4.2 kW)
-    is_controllable_type = any(k in device_type.lower() for k in ("wallbox", "lade", "waermepumpe", "speicher"))
+    is_controllable_type = any(k in device_type.lower() for k in ("wallbox", "lade", "waermepumpe", "wärmepumpe", "speicher"))
     enwg_14a_applies = is_controllable_type and effective_kw > ENWG_14A_THRESHOLD_KW
     if enwg_14a_applies:
         checks.append({
@@ -239,7 +239,7 @@ def evaluate_application(
     if "wallbox" in device_type.lower() or "lade" in device_type.lower():
         if effective_kw > WALLBOX_APPROVAL_THRESHOLD_KW:
             requires_nvp = True
-            msg = f"Wallbox mit {effective_kw:.1f} kW (> 11 kW): Genehmigungspflicht nach NAV §19 -> Netzvertraeglichkeitspruefung (NVP) erforderlich."
+            msg = f"Wallbox mit {effective_kw:.1f} kW (> 11 kW): Genehmigungspflicht nach NAV §19 -> Netzverträglichkeitsprüfung (NVP) erforderlich."
             warnings.append(msg)
             checks.append({"code": "NAV_19", "label": "NAV §19 / VDE-AR-N 4100", "status": "WARNUNG", "detail": msg})
         else:
@@ -247,7 +247,7 @@ def evaluate_application(
                 "code": "NAV_19",
                 "label": "NAV §19 / VDE-AR-N 4100",
                 "status": "OK",
-                "detail": f"Wallbox <= 11 kW ({effective_kw:.1f} kW): reine Meldepflicht (keine gesonderte Genehmigung noetig).",
+                "detail": f"Wallbox <= 11 kW ({effective_kw:.1f} kW): reine Meldepflicht (keine gesonderte Genehmigung nötig).",
             })
 
     # 7. House connection 3-phase fuse load balance
@@ -270,10 +270,10 @@ def evaluate_application(
     # Final routing decision (mirrors Lovion CONSUMER workflow branches)
     if blockers:
         overall = "NACHFORDERUNG"
-        routing = "Zurueck an Antragsteller / Elektrofachbetrieb (Unterlagen oder Angaben unvollstaendig/widerspruechlich)"
+        routing = "Zurück an Antragsteller / Elektrofachbetrieb (Unterlagen oder Angaben unvollständig/widersprüchlich)"
     elif requires_nvp:
         overall = "NETZPRUEFUNG_NOETIG"
-        routing = "Weiterleiten an Netzplanung / Lovion BUILD (NVP / Hausanschluss-Pruefung)"
+        routing = "Weiterleiten an Netzplanung / Lovion BUILD (NVP / Hausanschluss-Prüfung)"
     else:
         overall = "FREIGEGEBEN"
         routing = "Automatische Einspeisung in Lovion CONSUMER / BIS + Freigabebescheid"
@@ -283,28 +283,28 @@ def evaluate_application(
     street = extracted.get("street") or "angegebener Standort"
     if overall == "FREIGEGEBEN":
         extra_14a = (
-            "\nHinweis zu §14a EnWG: Da die Leistung ueber 4,2 kW liegt, wird die Anlage als steuerbare "
-            "Verbrauchseinrichtung gefuehrt (Reduziertes Netzentgelt nach Modul 1/2)."
+            "\nHinweis zu §14a EnWG: Da die Leistung über 4,2 kW liegt, wird die Anlage als steuerbare "
+            "Verbrauchseinrichtung geführt (reduziertes Netzentgelt nach Modul 1/2)."
             if enwg_14a_applies
             else ""
         )
         draft = (
             f"Betreff: Freigabe Ihres Netzanschlussantrags ({device_type}, {effective_kw:.1f} kW) - {street}\n\n"
             f"Guten Tag {applicant},\n"
-            "vielen Dank fuer Ihre vollstaendigen Unterlagen. Ihr Antrag wurde geprueft (Dokumente, "
+            "vielen Dank für Ihre vollständigen Unterlagen. Ihr Antrag wurde geprüft (Dokumente, "
             f"Unterschrift, BDEW MaLo-ID {malo_res['provided']} und Leistungsbilanz {load_res['fuse_label']} sind in Ordnung) "
             f"und kann umgesetzt werden.{extra_14a}\n\n"
-            "Mit freundlichen Gruessen\nNetzanschluss-Service"
+            "Mit freundlichen Grüßen\nNetzanschluss-Service"
         )
     elif overall == "NETZPRUEFUNG_NOETIG":
         reasons = "\n".join(f"- {w}" for w in warnings)
         draft = (
-            f"Betreff: Eingangsbestaetigung & Netzvertraeglichkeitspruefung ({device_type}, {effective_kw:.1f} kW) - {street}\n\n"
+            f"Betreff: Eingangsbestätigung & Netzverträglichkeitsprüfung ({device_type}, {effective_kw:.1f} kW) - {street}\n\n"
             f"Guten Tag {applicant},\n"
-            "Ihre Unterlagen sind vollstaendig eingegangen. Aufgrund folgender technischer Punkte wird Ihr Antrag "
-            f"nun an unsere Netzplanung zur Netzvertraeglichkeitspruefung (NVP) weitergeleitet:\n{reasons}\n\n"
-            "Sie erhalten eine Rueckmeldung, sobald die Netzberechnung abgeschlossen ist.\n"
-            "Mit freundlichen Gruessen\nNetzanschluss-Service"
+            "Ihre Unterlagen sind vollständig eingegangen. Aufgrund folgender technischer Punkte wird Ihr Antrag "
+            f"nun an unsere Netzplanung zur Netzverträglichkeitsprüfung (NVP) weitergeleitet:\n{reasons}\n\n"
+            "Sie erhalten eine Rückmeldung, sobald die Netzberechnung abgeschlossen ist.\n"
+            "Mit freundlichen Grüßen\nNetzanschluss-Service"
         )
     else:
         all_pts = blockers + [w for w in warnings if w not in blockers]
@@ -312,10 +312,10 @@ def evaluate_application(
         draft = (
             f"Betreff: Nachforderung zu Ihrem Netzanschlussantrag ({device_type}) - {street}\n\n"
             f"Guten Tag {applicant},\n"
-            "bei der Vorpruefung Ihrer eingereichten Unterlagen sind folgende Punkte aufgefallen, die vor der "
-            f"Freigabe geklaert bzw. nachgereicht werden muessen:\n{reasons}\n\n"
-            "Bitte reichen Sie die korrigierten Unterlagen ueber das Kundenportal nach.\n"
-            "Mit freundlichen Gruessen\nNetzanschluss-Service"
+            "bei der Vorprüfung Ihrer eingereichten Unterlagen sind folgende Punkte aufgefallen, die vor der "
+            f"Freigabe geklärt bzw. nachgereicht werden müssen:\n{reasons}\n\n"
+            "Bitte reichen Sie die korrigierten Unterlagen über das Kundenportal nach.\n"
+            "Mit freundlichen Grüßen\nNetzanschluss-Service"
         )
 
     bis_ticket = {

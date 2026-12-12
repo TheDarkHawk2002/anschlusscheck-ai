@@ -20,7 +20,7 @@
     },
     {
       "id": "ungueltig",
-      "label": "Ungueltig (Foto / Leer)"
+      "label": "Ungültig (Foto / Leer)"
     }
   ],
   "stages": [
@@ -137,7 +137,7 @@
           "f1": 98.3
         },
         "ungueltig": {
-          "label": "Ungueltig (Foto / Leer)",
+          "label": "Ungültig (Foto / Leer)",
           "precision": 73.2,
           "recall": 100.0,
           "f1": 84.5
@@ -226,10 +226,10 @@
           "index": 90,
           "filename": "test_ungueltig_1.png",
           "true_class": "ungueltig",
-          "true_label": "Ungueltig (Foto / Leer)",
+          "true_label": "Ungültig (Foto / Leer)",
           "true_signed": null,
           "pred_class": "ungueltig",
-          "pred_label": "Ungueltig (Foto / Leer)",
+          "pred_label": "Ungültig (Foto / Leer)",
           "confidence": 100.0,
           "correct": true,
           "pred_signed": null,
@@ -239,10 +239,10 @@
           "index": 91,
           "filename": "test_ungueltig_2.png",
           "true_class": "ungueltig",
-          "true_label": "Ungueltig (Foto / Leer)",
+          "true_label": "Ungültig (Foto / Leer)",
           "true_signed": null,
           "pred_class": "ungueltig",
-          "pred_label": "Ungueltig (Foto / Leer)",
+          "pred_label": "Ungültig (Foto / Leer)",
           "confidence": 100.0,
           "correct": true,
           "pred_signed": null,
@@ -322,7 +322,7 @@
           "f1": 100.0
         },
         "ungueltig": {
-          "label": "Ungueltig (Foto / Leer)",
+          "label": "Ungültig (Foto / Leer)",
           "precision": 100.0,
           "recall": 100.0,
           "f1": 100.0
@@ -411,10 +411,10 @@
           "index": 90,
           "filename": "test_ungueltig_1.png",
           "true_class": "ungueltig",
-          "true_label": "Ungueltig (Foto / Leer)",
+          "true_label": "Ungültig (Foto / Leer)",
           "true_signed": null,
           "pred_class": "ungueltig",
-          "pred_label": "Ungueltig (Foto / Leer)",
+          "pred_label": "Ungültig (Foto / Leer)",
           "confidence": 99.7,
           "correct": true,
           "pred_signed": null,
@@ -424,10 +424,10 @@
           "index": 91,
           "filename": "test_ungueltig_2.png",
           "true_class": "ungueltig",
-          "true_label": "Ungueltig (Foto / Leer)",
+          "true_label": "Ungültig (Foto / Leer)",
           "true_signed": null,
           "pred_class": "ungueltig",
-          "pred_label": "Ungueltig (Foto / Leer)",
+          "pred_label": "Ungültig (Foto / Leer)",
           "confidence": 99.0,
           "correct": true,
           "pred_signed": null,
@@ -506,7 +506,7 @@
           "f1": 100.0
         },
         "ungueltig": {
-          "label": "Ungueltig (Foto / Leer)",
+          "label": "Ungültig (Foto / Leer)",
           "precision": 100.0,
           "recall": 100.0,
           "f1": 100.0
@@ -595,10 +595,10 @@
           "index": 90,
           "filename": "test_ungueltig_1.png",
           "true_class": "ungueltig",
-          "true_label": "Ungueltig (Foto / Leer)",
+          "true_label": "Ungültig (Foto / Leer)",
           "true_signed": null,
           "pred_class": "ungueltig",
-          "pred_label": "Ungueltig (Foto / Leer)",
+          "pred_label": "Ungültig (Foto / Leer)",
           "confidence": 100.0,
           "correct": true,
           "pred_signed": null,
@@ -608,10 +608,10 @@
           "index": 91,
           "filename": "test_ungueltig_2.png",
           "true_class": "ungueltig",
-          "true_label": "Ungueltig (Foto / Leer)",
+          "true_label": "Ungültig (Foto / Leer)",
           "true_signed": null,
           "pred_class": "ungueltig",
-          "pred_label": "Ungueltig (Foto / Leer)",
+          "pred_label": "Ungültig (Foto / Leer)",
           "confidence": 100.0,
           "correct": true,
           "pred_signed": null,
@@ -624,7 +624,7 @@
     {
       "id": "ANT-01",
       "filename": "ANT-01_Wallbox_11kW_OK.pdf",
-      "title": "Fall 1: Wallbox 11 kW (Vollstaendig & OK)",
+      "title": "Fall 1: Wallbox 11 kW (Vollständig & OK)",
       "badge": "ok",
       "page_count": 3
     },
@@ -645,14 +645,14 @@
     {
       "id": "ANT-04",
       "filename": "ANT-04_MaLo_Fehler_und_Ueberlast_3x35A.pdf",
-      "title": "Fall 4: Falsche MaLo-Pruefziffer + 3x35A Ueberlast",
+      "title": "Fall 4: Falsche MaLo-Prüfziffer + 3x35A Überlast",
       "badge": "err",
       "page_count": 3
     },
     {
       "id": "ANT-05",
       "filename": "ANT-05_Wallbox_22kW_Genehmigungspflicht.pdf",
-      "title": "Fall 5: Wallbox 22 kW (Genehmigung + NVP noetig)",
+      "title": "Fall 5: Wallbox 22 kW (Genehmigung + NVP nötig)",
       "badge": "warn",
       "page_count": 3
     }

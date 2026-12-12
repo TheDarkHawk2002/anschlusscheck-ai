@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AnschlussCheck-AI - Echte KI-Pruefung von Netzanschlussantraegen (PyTorch + PDF + VDE/EnWG)</title>
+<title>AnschlussCheck-AI - Echte KI-Prüfung von Netzanschlussanträgen (PyTorch + PDF + VDE/EnWG)</title>
 <style>
   :root {
     --bg: #0b1120;
@@ -181,11 +181,11 @@
 <div class="container">
   <header>
     <div>
-      <h1>AnschlussCheck-AI <span style="font-size:0.76rem; color:#38bdf8; font-weight:600;">Lovion CONSUMER KI-Pruefung</span></h1>
+      <h1>AnschlussCheck-AI <span style="font-size:0.76rem; color:#38bdf8; font-weight:600;">Lovion CONSUMER KI-Prüfung</span></h1>
       <div class="tagline">Echtes PyTorch Dual-Branch CNN (On-Premise CPU) · Echte PDF-Analyse (pypdf) · VDE-AR-N 4100 · §14a EnWG · BDEW MaLo-ID</div>
     </div>
     <div class="tabs">
-      <button class="tab active" onclick="showTab('pdf', this)">1. Live PDF-Antragspruefer</button>
+      <button class="tab active" onclick="showTab('pdf', this)">1. Live PDF-Antragsprüfer</button>
       <button class="tab" onclick="showTab('ml', this)">2. Echtes PyTorch-ML-Labor</button>
       <button class="tab" onclick="showTab('tools', this)">3. MaLo-ID, Lastrechner &amp; BIS</button>
     </div>
@@ -194,21 +194,21 @@
   <!-- TAB 1: LIVE REAL PDF INSPECTOR -->
   <section id="view-pdf" class="view active">
     <div class="context-strip">
-      <div class="ctx-box"><strong>1. Aufgabe &amp; Normalablauf (Lovion CONSUMER)</strong>Kunden/Installateure schicken PDF-Antraege (Wallbox, Waermepumpe, PV). Sachbearbeiter pruefen jede Seite, Unterschrift, MaLo-ID und Leistungsdaten von Hand.</div>
-      <div class="ctx-box ctx-change"><strong>2. Was unsere echte KI-Loesung macht</strong>Trainiertes PyTorch-CNN erkennt Dokumenttyp &amp; Unterschrift auf echten PDF-Seiten. Regelwerk prueft Widersprueche (11 vs. 22 kW), BDEW-Pruefziffer, §14a EnWG &amp; Sicherung.</div>
-      <div class="ctx-box ctx-takeaway"><strong>3. Was uns das zeigt</strong>Vollstaendig lokale On-Premise-CPU-Pruefung (&lt; 25 ms/Antrag, 0 Cloud-Calls): fehlende Lageplaene, fehlende Unterschriften &amp; Leistungsfehler werden sofort erkannt.</div>
+      <div class="ctx-box"><strong>1. Aufgabe &amp; Normalablauf (Lovion CONSUMER)</strong>Kunden/Installateure schicken PDF-Anträge (Wallbox, Wärmepumpe, PV). Sachbearbeiter prüfen jede Seite, Unterschrift, MaLo-ID und Leistungsdaten von Hand.</div>
+      <div class="ctx-box ctx-change"><strong>2. Was unsere echte KI-Lösung macht</strong>Trainiertes PyTorch-CNN erkennt Dokumenttyp &amp; Unterschrift auf echten PDF-Seiten. Regelwerk prüft Widersprüche (11 vs. 22 kW), BDEW-Prüfziffer, §14a EnWG &amp; Sicherung.</div>
+      <div class="ctx-box ctx-takeaway"><strong>3. Was uns das zeigt</strong>Vollständig lokale On-Premise-CPU-Prüfung (&lt; 25 ms/Antrag, 0 Cloud-Calls): fehlende Lagepläne, fehlende Unterschriften &amp; Leistungsfehler werden sofort erkannt.</div>
     </div>
 
     <div class="grid">
       <div class="card">
         <div class="card-head">
-          <h2 style="margin:0;">Echte PDF-Antragspakete pruefen (Live PyTorch Inferenz)</h2>
-          <a id="openPdfBtn" class="btn-link" href="#" target="_blank" style="display:none;">Original-PDF oeffnen</a>
+          <h2 style="margin:0;">Echte PDF-Antragspakete prüfen (Live PyTorch Inferenz)</h2>
+          <a id="openPdfBtn" class="btn-link" href="#" target="_blank" style="display:none;">Original-PDF öffnen</a>
         </div>
         <div class="chips" id="sampleChips"></div>
 
         <div class="dropzone" id="dropzone">
-          <span><strong>Eigenes PDF oder PNG testen:</strong> Datei hier ablegen oder auswaehlen</span>
+          <span><strong>Eigenes PDF oder PNG testen:</strong> Datei hier ablegen oder auswählen</span>
           <input type="file" id="fileInput" accept=".pdf,image/png,image/jpeg" style="display:none;">
           <button onclick="document.getElementById('fileInput').click()">Datei hochladen</button>
         </div>
@@ -225,7 +225,7 @@
 
       <div class="card">
         <div class="card-head">
-          <h2 style="margin:0;">VDE / §14a EnWG / BDEW Fachpruefung</h2>
+          <h2 style="margin:0;">VDE / §14a EnWG / BDEW Fachprüfung</h2>
           <button onclick="downloadBisJson()" id="dlBisBtn" style="display:none;">BIS-Ticket JSON</button>
         </div>
         <span id="decisionPill" class="status-pill"></span>
@@ -235,7 +235,7 @@
 
         <div class="load-bar-wrap" id="loadBox"></div>
 
-        <h2 style="margin-top:8px;">Pruefprotokoll (KI + Deterministische Fachregeln)</h2>
+        <h2 style="margin-top:8px;">Prüfprotokoll (KI + Deterministische Fachregeln)</h2>
         <div class="check-rows" id="checksWrap"></div>
       </div>
     </div>
@@ -246,7 +246,7 @@
     <div class="context-strip">
       <div class="ctx-box"><strong>1. Warum dieses ML-Experiment?</strong>Im KRITIS-Umfeld gibt es anfangs oft kaum gelabelte echte Kunden-Scans (Datenschutz), aber echte Scans sind verrauscht und schief.</div>
       <div class="ctx-box ctx-change"><strong>2. Was wir in PyTorch trainiert &amp; getestet haben</strong>Dual-Branch CNN (Global 96x96 + Signatur-ROI 48x96) in 3 Stufen: Few-Shot Baseline (24 Seiten) -> + Synthetic Data -> + Self-Training mit Pseudo-Labels.</div>
-      <div class="ctx-box ctx-takeaway"><strong>3. Was die echten Messwerte zeigen</strong>Direkter Transfer meiner Bachelorarbeit: Synthetic Data + Self-Training loesen den Domain-Shift und heben Dokument- &amp; Signatur-Erkennung drastisch an.</div>
+      <div class="ctx-box ctx-takeaway"><strong>3. Was die echten Messwerte zeigen</strong>Direkter Transfer meiner Bachelorarbeit: Synthetic Data + Self-Training lösen den Domain-Shift und heben Dokument- &amp; Signatur-Erkennung drastisch an.</div>
     </div>
 
     <div class="card">
@@ -261,7 +261,7 @@
 
       <div class="grid" style="margin-top:16px;">
         <div>
-          <h2>Confusion Matrix (Ausgewaehltes Produktiv-Modell)</h2>
+          <h2>Confusion Matrix (Ausgewähltes Produktiv-Modell)</h2>
           <div id="cmWrap"></div>
         </div>
         <div>
@@ -279,14 +279,14 @@
   <section id="view-tools" class="view">
     <div class="grid">
       <div class="card">
-        <h2>1. Live BDEW MaLo-ID Pruefziffer-Tester (11-stellig)</h2>
-        <div class="note" style="margin-bottom:8px;">Offizielles BDEW Lok-und-Waggon-Verfahren (Stellen 1-10 -> Pruefziffer 11). Aendere eine Ziffer, um Zahlendreher-Erkennung zu testen:</div>
+        <h2>1. Live BDEW MaLo-ID Prüfziffer-Tester (11-stellig)</h2>
+        <div class="note" style="margin-bottom:8px;">Offizielles BDEW Lok-und-Waggon-Verfahren (Stellen 1-10 -> Prüfziffer 11). Ändere eine Ziffer, um Zahlendreher-Erkennung zu testen:</div>
         <div class="form-row">
           <input type="text" id="maloInput" value="41373559241" style="width:180px;">
-          <button class="primary" onclick="checkMalo()">Pruefen</button>
+          <button class="primary" onclick="checkMalo()">Prüfen</button>
           <button onclick="document.getElementById('maloInput').value='41373559249'; checkMalo();">Zahlendreher testen</button>
         </div>
-        <pre id="maloOut">Klicke auf Pruefen...</pre>
+        <pre id="maloOut">Klicke auf Prüfen...</pre>
 
         <h2 style="margin-top:16px;">2. Live Hausanschluss-Leistungsrechner (3-phasig 400 V)</h2>
         <div class="form-row">
@@ -308,22 +308,22 @@
         <h2>3. Anwendbarkeit im ITS- / Lovion-Umfeld (Architektur-Check)</h2>
         <div class="check-rows">
           <div class="check-row">
-            <div><strong>On-Premise &amp; KRITIS-Datenschutz</strong><div class="note">Komplettes PyTorch-Modell hat ~115k Parameter (&lt; 500 KB) und laeuft ohne GPU und ohne Cloud-API lokal auf CPU (&lt; 10 ms/Seite).</div></div>
+            <div><strong>On-Premise &amp; KRITIS-Datenschutz</strong><div class="note">Komplettes PyTorch-Modell hat ~115k Parameter (&lt; 500 KB) und läuft ohne GPU und ohne Cloud-API lokal auf CPU (&lt; 10 ms/Seite).</div></div>
             <span class="badge-sm b-OK">100% LOKAL</span>
           </div>
           <div class="check-row">
-            <div><strong>Keine stille Fehl-Freigabe</strong><div class="note">KI uebernimmt nur Bildklassifikation &amp; Vorpruefung. Alle Grenzwerte (§14a EnWG 4,2 kW, NAV §19 11 kW, BDEW-Pruefziffer) sind deterministisch.</div></div>
+            <div><strong>Keine stille Fehl-Freigabe</strong><div class="note">KI übernimmt nur Bildklassifikation &amp; Vorprüfung. Alle Grenzwerte (§14a EnWG 4,2 kW, NAV §19 11 kW, BDEW-Prüfziffer) sind deterministisch.</div></div>
             <span class="badge-sm b-OK">AUDITIERT</span>
           </div>
           <div class="check-row">
-            <div><strong>Nahtlose Lovion-CONSUMER-Integration</strong><div class="note">Jede Pruefung liefert ein strukturiertes JSON-Ticket (Routing: Freigabe / Nachforderung / Netzplanung NVP) fuer Lovion WORKFLOW.</div></div>
+            <div><strong>Nahtlose Lovion-CONSUMER-Integration</strong><div class="note">Jede Prüfung liefert ein strukturiertes JSON-Ticket (Routing: Freigabe / Nachforderung / Netzplanung NVP) für Lovion WORKFLOW.</div></div>
             <span class="badge-sm b-INFO">BIS-READY</span>
           </div>
           <div class="check-row">
-            <div><strong>Aktuelles BIS-Ticket (letzter gepruefter Antrag)</strong></div>
+            <div><strong>Aktuelles BIS-Ticket (letzter geprüfter Antrag)</strong></div>
           </div>
         </div>
-        <pre id="bisJsonPreview">Noch kein Antrag geprueft.</pre>
+        <pre id="bisJsonPreview">Noch kein Antrag geprüft.</pre>
       </div>
     </div>
   </section>
@@ -361,7 +361,7 @@ function renderInspection(res, sampleFilename = null) {
 
   // Render pages + real PyTorch probabilities
   const pGrid = document.getElementById("pagesGrid");
-  const clsLabels = { antragsformular: "Antrag", lageplan: "Lageplan", datenblatt: "Datenblatt", ungueltig: "Ungueltig" };
+  const clsLabels = { antragsformular: "Antrag", lageplan: "Lageplan", datenblatt: "Datenblatt", ungueltig: "Ungültig" };
   pGrid.innerHTML = res.pages.map(p => {
     const v = p.vision;
     const isBad = v.doc_type === "ungueltig" || (v.doc_type === "antragsformular" && !v.signature_detected);
@@ -390,8 +390,8 @@ function renderInspection(res, sampleFilename = null) {
   // Decision pill & routing
   const pill = document.getElementById("decisionPill");
   const statusMap = {
-    FREIGEGEBEN: "FREIGEGEBEN (Vollstaendig & Regelkonform)",
-    NETZPRUEFUNG_NOETIG: "NETZPRUEFUNG NOETIG (Weiterleitung an Netzplanung / NVP)",
+    FREIGEGEBEN: "FREIGEGEBEN (Vollständig & Regelkonform)",
+    NETZPRUEFUNG_NOETIG: "NETZPRÜFUNG NÖTIG (Weiterleitung an Netzplanung / NVP)",
     NACHFORDERUNG: "NACHFORDERUNG (Unterlagen oder Angaben fehlerhaft)"
   };
   pill.textContent = statusMap[ev.overall_status] || ev.overall_status;
@@ -496,7 +496,7 @@ async function loadExperiment() {
       <div class="kpi-delta">+${dAcc} Prozentpunkte (Baseline → Self-Training)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Macro-F1 ueber 4 Klassen (↑ besser)</div>
+      <div class="kpi-label">Macro-F1 über 4 Klassen (↑ besser)</div>
       <div class="kpi-big">${s0.macro_f1}% → ${sLast.macro_f1}%</div>
       <div class="kpi-delta">+${dF1} Prozentpunkte auf 120 Heavy-Scans</div>
     </div>
@@ -523,7 +523,7 @@ async function loadExperiment() {
   document.getElementById("stagesTableWrap").innerHTML = tbl;
 
   // Confusion Matrix
-  const clsShort = ["Antrag", "Lageplan", "Datenblatt", "Ungueltig"];
+  const clsShort = ["Antrag", "Lageplan", "Datenblatt", "Ungültig"];
   let cmHtml = "<table><thead><tr><th>Wahr \\ Vorhersage</th>" + clsShort.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
   sLast.confusion_matrix.forEach((row, rIdx) => {
     cmHtml += `<tr><td><strong>${clsShort[rIdx]}</strong></td>` + row.map((v, cIdx) => {

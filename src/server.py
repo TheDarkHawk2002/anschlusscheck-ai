@@ -72,7 +72,7 @@ class AnschlussCheckHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         length = int(self.headers.get("Content-Length", "0"))
         if length > 20 * 1024 * 1024:
-            self._send_json({"error": "Datei zu gross (max. 20 MB)."}, status=413)
+            self._send_json({"error": "Datei zu groß (max. 20 MB)."}, status=413)
             return
         body = json.loads(self.rfile.read(length).decode("utf-8"))
 
@@ -120,7 +120,7 @@ def main() -> None:
     host = "127.0.0.1"
     port = int(os.environ.get("PORT", "8001"))
     server = ThreadingHTTPServer((host, port), AnschlussCheckHandler)
-    print(f"AnschlussCheck-AI (PyTorch Vision + Lovion CONSUMER) laeuft unter http://{host}:{port}")
+    print(f"AnschlussCheck-AI (PyTorch Vision + Lovion CONSUMER) läuft unter http://{host}:{port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
