@@ -24,7 +24,7 @@ CLASS_LABELS_DE = {
     "antragsformular": "Antragsformular",
     "lageplan": "Lageplan / Flurkarte",
     "datenblatt": "Technisches Datenblatt",
-    "ungueltig": "Ungueltig (Foto / Leer)",
+    "ungueltig": "Ungültig (Foto / Leer)",
 }
 
 
@@ -471,7 +471,7 @@ def generate_sample_application_pdfs(out_dir: Path) -> list[dict[str, Any]]:
         {
             "id": "ANT-01",
             "filename": "ANT-01_Wallbox_11kW_OK.pdf",
-            "title": "Fall 1: Wallbox 11 kW (Vollstaendig & OK)",
+            "title": "Fall 1: Wallbox 11 kW (Vollständig & OK)",
             "badge": "ok",
             "pages": [
                 (
@@ -629,7 +629,7 @@ def generate_sample_application_pdfs(out_dir: Path) -> list[dict[str, Any]]:
         {
             "id": "ANT-04",
             "filename": "ANT-04_MaLo_Fehler_und_Ueberlast_3x35A.pdf",
-            "title": "Fall 4: Falsche MaLo-Pruefziffer + 3x35A Ueberlast",
+            "title": "Fall 4: Falsche MaLo-Prüfziffer + 3x35A Überlast",
             "badge": "err",
             "pages": [
                 (
@@ -681,7 +681,7 @@ def generate_sample_application_pdfs(out_dir: Path) -> list[dict[str, Any]]:
         {
             "id": "ANT-05",
             "filename": "ANT-05_Wallbox_22kW_Genehmigungspflicht.pdf",
-            "title": "Fall 5: Wallbox 22 kW (Genehmigung + NVP noetig)",
+            "title": "Fall 5: Wallbox 22 kW (Genehmigung + NVP nötig)",
             "badge": "warn",
             "pages": [
                 (
